@@ -1,7 +1,10 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation, useSearchParams } from "react-router-dom";
-import { Search, MessageCircle, Menu, X, MapPin, Clock, Phone } from "lucide-react";
+import { Search, MessageCircle, Menu, X, MapPin, Clock, Phone, ShoppingCart } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useCart } from "../context/useCart";
+import { STORE_CONFIG } from "../data/storeConfig";
+import { buildWhatsAppUrl } from "../utils/commerce";
 
 export const ScrollToTop = () => {
   const { pathname } = useLocation();
@@ -14,7 +17,7 @@ export const ScrollToTop = () => {
 
 export const WhatsAppFloat = () => (
   <motion.a
-    href="https://wa.me/5521966718009"
+    href={buildWhatsAppUrl(STORE_CONFIG.supportMessage)}
     target="_blank"
     rel="noreferrer"
     initial={{ scale: 0 }}
@@ -31,6 +34,7 @@ export const WhatsAppFloat = () => (
 export function Header() {
   const [input, setInput] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+  const { totalItems } = useCart();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const location = useLocation();
@@ -115,6 +119,19 @@ export function Header() {
               >
                 Lojas & Contato
               </Link>
+              <Link
+                to="/cart"
+                className="relative rounded-full p-2 text-[#393C99] transition-colors hover:bg-gray-100"
+                title="Carrinho"
+                aria-label={`Carrinho com ${totalItems} item(ns)`}
+              >
+                <ShoppingCart size={21} />
+                {totalItems > 0 && (
+                  <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-[#FDF20E] px-1 text-[11px] font-bold text-[#393C99]">
+                    {totalItems}
+                  </span>
+                )}
+              </Link>
             </nav>
 
             <div className="relative w-full max-w-xs">
@@ -138,12 +155,27 @@ export function Header() {
             </div>
           </div>
 
-          <button
-            className="md:hidden p-2 text-[#393C99]"
-            onClick={() => setMenuOpen(!menuOpen)}
-          >
-            {menuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
+          <div className="flex items-center gap-1 md:hidden">
+            <Link
+              to="/cart"
+              className="relative p-2 text-[#393C99]"
+              title="Carrinho"
+              aria-label={`Carrinho com ${totalItems} item(ns)`}
+            >
+              <ShoppingCart size={24} />
+              {totalItems > 0 && (
+                <span className="absolute right-0 top-0 grid h-5 min-w-5 place-items-center rounded-full bg-[#FDF20E] px-1 text-[11px] font-bold text-[#393C99]">
+                  {totalItems}
+                </span>
+              )}
+            </Link>
+            <button
+              className="p-2 text-[#393C99]"
+              onClick={() => setMenuOpen(!menuOpen)}
+            >
+              {menuOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -176,8 +208,9 @@ export function Header() {
                   Início
                 </Link>
                 <Link to="/products" className="font-semibold py-2 border-b border-gray-50" onClick={() => setMenuOpen(false)}>Ver Catálogo Completo</Link>
+                <Link to="/cart" className="font-semibold py-2 border-b border-gray-50" onClick={() => setMenuOpen(false)}>Carrinho ({totalItems})</Link>
                 <Link to="/contacts" className="font-semibold py-2 border-b border-gray-50" onClick={() => setMenuOpen(false)}>Lojas & Contato</Link>
-                <a href="https://wa.me/5521966718009" className="font-semibold py-2 text-green-600 flex items-center gap-2">
+                <a href={buildWhatsAppUrl(STORE_CONFIG.supportMessage)} className="font-semibold py-2 text-green-600 flex items-center gap-2">
                   <MessageCircle size={18} /> Falar no WhatsApp
                 </a>
               </nav>

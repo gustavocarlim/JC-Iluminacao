@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { ChevronRight, Search } from "lucide-react";
 import ProductCard from "../components/ProductCard";
 import { PRODUCTS } from "../data/constants";
@@ -15,8 +15,6 @@ const normalizeText = (text) => {
 
 export default function ProductsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const navigate = useNavigate();
-
   const querySearch = searchParams.get("q") || "";
   const queryCategory = searchParams.get("category") || "";
 

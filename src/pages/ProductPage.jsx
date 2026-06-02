@@ -1,14 +1,18 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
-import { ChevronRight, Star, MessageCircle } from "lucide-react";
+import { ChevronRight, Star, MessageCircle, Minus, Plus, ShoppingCart } from "lucide-react";
 import { motion } from "framer-motion";
 import { PRODUCTS } from "../data/constants";
+import { useCart } from "../context/useCart";
+import { buildProductMessage, buildWhatsAppUrl, formatCurrency } from "../utils/commerce";
 
 export default function ProductPage() {
   const { id } = useParams();
   // Garante que a comparação seja feita como string para evitar erros de tipagem
   const product = PRODUCTS.find(p => String(p.id) === String(id));
   const navigate = useNavigate();
+  const { addItem } = useCart();
+  const [quantity, setQuantity] = useState(1);
 
   if (!product) return (
     <div className="container mx-auto px-4 py-20 text-center">
@@ -53,6 +57,8 @@ export default function ProductPage() {
               src={product.image} 
               alt={product.name} 
               className="w-full max-w-md object-contain mix-blend-multiply max-h-[400px]"
+              loading="eager"
+              decoding="async"
               onError={(e) => e.target.src = 'https://placehold.co/600x600?text=Imagem+Produto'}
             />
           </div>
@@ -76,7 +82,7 @@ export default function ProductPage() {
               </div>
 
               <div className="text-3xl md:text-4xl font-extrabold text-[#393C99] mb-6">
-                R$ {product.price.toFixed(2).replace('.', ',')}
+                {formatCurrency(product.price)}
                 <span className="block text-sm font-normal text-gray-500 mt-1">À vista ou no cartão</span>
               </div>
 
@@ -87,8 +93,36 @@ export default function ProductPage() {
 
             {/* Área de Ação (Botão WhatsApp) */}
             <div className="space-y-4 mt-auto">
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <div className="flex h-12 w-full items-center justify-between overflow-hidden rounded-xl border border-gray-200 sm:w-36">
+                  <button
+                    onClick={() => setQuantity((value) => Math.max(1, value - 1))}
+                    className="grid h-12 w-12 place-items-center text-gray-500 transition hover:bg-gray-50"
+                    aria-label="Diminuir quantidade"
+                  >
+                    <Minus size={18} />
+                  </button>
+                  <span className="grid h-12 min-w-10 place-items-center font-bold text-gray-900">
+                    {quantity}
+                  </span>
+                  <button
+                    onClick={() => setQuantity((value) => value + 1)}
+                    className="grid h-12 w-12 place-items-center text-gray-500 transition hover:bg-gray-50"
+                    aria-label="Aumentar quantidade"
+                  >
+                    <Plus size={18} />
+                  </button>
+                </div>
+                <button
+                  onClick={() => addItem(product, quantity)}
+                  className="flex min-h-12 flex-1 items-center justify-center gap-3 rounded-xl bg-[#FDF20E] px-5 py-3 font-bold text-[#393C99] shadow-sm transition hover:bg-[#e6dc0d]"
+                >
+                  <ShoppingCart size={22} />
+                  Adicionar ao carrinho
+                </button>
+              </div>
               <a 
-                href={`https://wa.me/5521966718009?text=${encodeURIComponent(`Olá! Gostaria de comprar o produto: ${product.name}`)}`}
+                href={buildWhatsAppUrl(buildProductMessage(product, quantity))}
                 target="_blank" 
                 rel="noreferrer" 
                 className="w-full py-4 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-lg flex items-center justify-center gap-3 shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1 active:scale-95"
@@ -122,6 +156,8 @@ export default function ProductPage() {
                         src={p.image} 
                         alt={p.name} 
                         className="w-full h-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform" 
+                        loading="lazy"
+                        decoding="async"
                         onError={(e) => e.target.src='https://placehold.co/200'}
                     />
                 </div>
@@ -129,7 +165,7 @@ export default function ProductPage() {
                     {p.name}
                 </p>
                 <p className="text-[#393C99] font-bold text-sm">
-                    R$ {p.price.toFixed(2).replace('.', ',')}
+                    {formatCurrency(p.price)}
                 </p>
              </Link>
            ))}

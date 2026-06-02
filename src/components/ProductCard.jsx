@@ -1,9 +1,13 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { MessageCircle } from "lucide-react";
+import { MessageCircle, ShoppingCart } from "lucide-react";
 import { motion } from "framer-motion";
+import { useCart } from "../context/useCart";
+import { buildProductMessage, buildWhatsAppUrl, formatCurrency } from "../utils/commerce";
 
 export default function ProductCard({ product }) {
+  const { addItem } = useCart();
+
   return (
     <motion.article
       initial={{ opacity: 0, y: 20 }}
@@ -21,6 +25,8 @@ export default function ProductCard({ product }) {
             alt={product.name}
             className="object-contain w-full h-full mix-blend-multiply group-hover:scale-110 transition-transform duration-500"
             style={{ minHeight: '150px' }} 
+            loading="lazy"
+            decoding="async"
             onError={(e) => e.target.src = 'https://placehold.co/400x400?text=Imagem+Indisponivel'}
           />
         </div>
@@ -40,20 +46,31 @@ export default function ProductCard({ product }) {
         <div className="mt-auto pt-4 border-t border-gray-50">
           <div className="flex items-end justify-between gap-2">
             <div>
-              <span className="text-xs text-gray-400 line-through">R$ {(product.price * 1.2).toFixed(2).replace('.', ',')}</span>
+              <span className="text-xs text-gray-400 line-through">{formatCurrency(product.price * 1.2)}</span>
               <div className="text-xl font-extrabold text-[#393C99]">
-                R$ {product.price.toFixed(2).replace('.', ',')}
+                {formatCurrency(product.price)}
               </div>
             </div>
-            <a
-              href={`https://wa.me/5517996625883?text=${encodeURIComponent(`Olá! Tenho interesse no produto: ${product.name}`)}`}
-              target="_blank"
-              rel="noreferrer"
-              className="bg-[#FDF20E] p-2.5 rounded-lg text-[#393C99] hover:bg-[#e6dc0d] transition-colors shadow-sm"
-              title="Comprar via WhatsApp"
-            >
-              <MessageCircle size={20} />
-            </a>
+            <div className="flex gap-2">
+              <button
+                onClick={() => addItem(product)}
+                className="bg-[#FDF20E] p-2.5 rounded-lg text-[#393C99] hover:bg-[#e6dc0d] transition-colors shadow-sm"
+                title="Adicionar ao carrinho"
+                aria-label={`Adicionar ${product.name} ao carrinho`}
+              >
+                <ShoppingCart size={20} />
+              </button>
+              <a
+                href={buildWhatsAppUrl(buildProductMessage(product))}
+                target="_blank"
+                rel="noreferrer"
+                className="bg-green-500 p-2.5 rounded-lg text-white hover:bg-green-600 transition-colors shadow-sm"
+                title="Comprar via WhatsApp"
+                aria-label={`Comprar ${product.name} pelo WhatsApp`}
+              >
+                <MessageCircle size={20} />
+              </a>
+            </div>
           </div>
         </div>
       </div>
